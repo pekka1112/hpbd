@@ -218,7 +218,27 @@ Feliz cumpleaños, Sra. Le
     likes: 9,
     liked: false,
     createdAt: 'Hôm nay'
-  }
+  },
+  {
+    id: 'gb-6',
+    name: 'Huy Nguyễn',
+    message:
+      'chúc bạn tui sinh nhật vui vẻ,bạn là một người đáng tin và cảm ơn đã giúp tui vượt qua trong những khoảng thời gian khó khăn. Chúc bạn bình an, khỏe mạnh, thành cônng và hạnh phúc',
+    photo: '',
+    likes: 9,
+    liked: false,
+    createdAt: 'Hôm nay'
+  },
+  {
+    id: 'gb-7',
+    name: 'Bảo Dương',
+    message:
+    'Chúc mỹ lệ và phát răng long đầu bạc, Phát gặp mỹ lệ đúng là phúc 3 đời, Chúc mỹ lệ qua tuổi mới đừng ăn híp phát của tớ nữa',
+    photo: '',
+    likes: 9,
+    liked: false,
+    createdAt: 'Hôm nay'
+  },
 ];
 
 const SECTIONS_NAV = [

@@ -280,6 +280,35 @@ Feliz cumpleaños, Sra. Le
     liked: false,
     createdAt: 'Hôm nay'
   },
+  {
+    id: 'gb-8',
+    name: 'Dương Thương',
+    message:
+    'Anh chúc Lệ tuổi mới với nhiều niềm vui, thuận lợi trong công việc, luôn vui tươi và hạnh phúc với ước mơ của mình !!!🥰',
+    photo: '',
+    likes: 2,
+    liked: false,
+    createdAt: 'Hôm nay'
+  },{
+    id: 'gb-9',
+    name: 'Tiến Hưng',
+    message:
+    'Chúc mừng sinh nhật Mỹ Lệ. Chúc bạn tuổi mới thật nhiều sức khỏe, niềm vui và luôn gặp nhiều may mắn trong công việc và cuộc sống. Chúc cho bạn và người yêu bạn luôn vui vẻ và hạnh phúc bên nhau. Khi cưới nhớ gửi thiệp bạn nhé🎉🎉🎉',
+    photo: '',
+    likes: 5,
+    liked: false,
+    createdAt: 'Hôm nay'
+  },
+  {
+    id: 'gb-10',
+    name: 'người lạ thoáng qua trên Thread',
+    message:
+    'k bk bạn là ai nhưng chúc bạn sinh nhật vv :>>',
+    photo: '',
+    likes: 2,
+    liked: false,
+    createdAt: 'Hôm nay'
+  },
 ];
 
 const SECTIONS_NAV = [

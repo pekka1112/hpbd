@@ -2,7 +2,6 @@ import React, { useState, useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import kidPhoto from './assets/img/kid.png';
 import nowPhoto from './assets/img/now.png';
-import bundledBirthdayTrack from "./assets/sound/Dangrangto - 'thế giới của anh' (Prod. DONAL, Lespace) [Official M-V].mp3";
 import nowPhoto2 from './assets/img/now2.png';
 import hoa1 from './assets/img/hoa1.png';
 import hoa2 from './assets/img/hoa2.png';
@@ -12,6 +11,7 @@ import nuc1 from './assets/img/nuc1.png';
 import nuc2 from './assets/img/nuc2.png';
 import nuc3 from './assets/img/nuc3.png';
 import nuc4 from './assets/img/nuc4.png';
+import mem5 from './assets/img/mem5.png';
 import nuc5 from './assets/img/nuc5.png';
 import cake from './assets/img/cake.png';
 import nuc6 from './assets/img/nuc6.png';
@@ -29,7 +29,6 @@ import {
   Music,
   Volume2,
   VolumeX,
-  Upload,
   Send,
   Sparkles,
   Heart,
@@ -67,6 +66,8 @@ const DEFAULT_PHOTOS = {
   sec4_mem2: nuc2,       // Ảnh kỷ niệm 2
   sec4_mem3: nuc3,       // Ảnh kỷ niệm 3
   sec4_mem4: nuc4,       // Ảnh kỷ niệm 4
+  sec5_mem5: mem5,       // Ảnh kỷ niệm 4
+
   sec5_portrait: nuc5,   // Ảnh Mỹ Lệ ở trang sách Birthday Wishes
   sec6_trad1: cake,      // Ảnh bánh sinh nhật trang Fun Traditions
   sec6_trad2: nuc6,      // Ảnh giày cao gót / outfit tiệc
@@ -77,7 +78,47 @@ const DEFAULT_PHOTOS = {
   jack_img : jack, // Ảnh Jack
 };
 
-const BUNDLED_TRACK_START_SECONDS = 45;
+const SOUND_TRACKS = Object.entries(
+  import.meta.glob('./assets/sound/*.{mp3,wav,ogg,m4a,aac,flac}', {
+    eager: true,
+    query: '?url',
+    import: 'default'
+  })
+)
+  .sort(([firstPath], [secondPath]) => firstPath.localeCompare(secondPath))
+  .map(([path, src]) => {
+    const fileName = path.split('/').pop();
+    return {
+      src,
+      name: fileName.replace(/\.[^/.]+$/, ''),
+      startSeconds: path.includes("Dangrangto - 'thế giới của anh'") ? 45 : 0
+    };
+  });
+const DEFAULT_TRACK = SOUND_TRACKS.find((track) => track.startSeconds > 0) || SOUND_TRACKS[0];
+
+const sendWishEmail = async (wish) => {
+  const endpoint = import.meta.env.VITE_WISH_API_URL;
+  if (!endpoint) {
+    throw new Error('Dịch vụ gửi email chưa được cấu hình.');
+  }
+
+  const response = await fetch(endpoint, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(wish)
+  });
+  if (!response.ok) {
+    throw new Error('Dịch vụ gửi email đang gặp sự cố.');
+  }
+
+  const result = await response.json();
+  if (!result.ok) {
+    if (result.error === 'rate_limited') {
+      throw new Error('Bạn gửi quá nhanh, vui lòng đợi một chút rồi thử lại.');
+    }
+    throw new Error('Chưa gửi được lời chúc. Vui lòng thử lại sau.');
+  }
+};
 
 const DEFAULT_TEXTS = {
   name: 'MỸ LỆ',
@@ -203,7 +244,7 @@ Feliz cumpleaños, Sra. Le
     id: 'gb-4',
     name: 'jack Thái Nguyên',
     message:
-      'Tuổi mới chúc em gái luôn giữ mãi sự ấm áp, lạc quan và gặp thật nhiều điều may mắn trên chặng đường sắp tới nhé!',
+      'chúc em sinh nhật vui vẻ, tuổi mới gặp nhiều may mắn, hạnh phúc và thành công trong cuộc sống',
     photo: '',
     likes: 9,
     liked: false,
@@ -427,6 +468,63 @@ const DoodleCakeSVG = ({ className = '', candlesBlownOut = false, animateCandles
     <path d="M16 64 H104 V90 H16 Z" />
     <path d="M16 74 Q26 82 36 74 T56 74 T76 74 T96 74 T104 74" />
     <path d="M8 92 Q60 98 112 92" strokeWidth="3.5" />
+  </svg>
+);
+
+const HeroBirthdayCake = () => (
+  <svg
+    viewBox="0 0 200 200"
+    className="h-full w-full overflow-visible drop-shadow-[0_8px_10px_rgba(122,45,73,0.2)]"
+    role="img"
+    aria-label="Bánh kem sinh nhật với một ngọn nến đang cháy"
+  >
+    <defs>
+      <linearGradient id="hero-cake-frosting" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0%" stopColor="#FFF9F2" />
+        <stop offset="100%" stopColor="#F4D6DC" />
+      </linearGradient>
+      <linearGradient id="hero-cake-side" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stopColor="#F4A8BC" />
+        <stop offset="100%" stopColor="#D87596" />
+      </linearGradient>
+      <linearGradient id="hero-cake-candle" x1="0" y1="0" x2="1" y2="0">
+        <stop offset="0%" stopColor="#F2B2C5" />
+        <stop offset="50%" stopColor="#FFF6E9" />
+        <stop offset="100%" stopColor="#E998AF" />
+      </linearGradient>
+    </defs>
+
+    <g className="hero-cake-sparkle">
+      <path d="M37 78v12m-6-6h12" stroke="#E4A84F" strokeWidth="3" strokeLinecap="round" />
+    </g>
+    <g className="hero-cake-sparkle hero-cake-sparkle-delay">
+      <path d="M157 92v10m-5-5h10" stroke="#D17A96" strokeWidth="2.5" strokeLinecap="round" />
+    </g>
+    <circle className="hero-cake-sparkle hero-cake-sparkle-delay-long" cx="47" cy="111" r="3" fill="#E4A84F" />
+    <circle className="hero-cake-sparkle hero-cake-sparkle-delay" cx="151" cy="68" r="2.5" fill="#E4A84F" />
+
+    <ellipse cx="100" cy="174" rx="70" ry="10" fill="#FFF9F5" stroke="#D99BAD" strokeWidth="3" />
+    <path d="M43 130h114v31c0 8-7 14-15 14H58c-8 0-15-6-15-14z" fill="url(#hero-cake-side)" stroke="#9A4362" strokeWidth="3" />
+    <ellipse cx="100" cy="130" rx="57" ry="15" fill="url(#hero-cake-frosting)" stroke="#9A4362" strokeWidth="3" />
+    <path d="M43 134c8 2 11 11 19 11 9 0 10-10 19-10s10 10 19 10 11-10 20-10 10 10 20 10 11-9 17-11" fill="none" stroke="#FFF9F2" strokeWidth="7" strokeLinecap="round" />
+    <circle cx="68" cy="155" r="4" fill="#FFF0CF" />
+    <circle cx="100" cy="160" r="4" fill="#FFF0CF" />
+    <circle cx="132" cy="155" r="4" fill="#FFF0CF" />
+
+    <path d="M67 98h66v29c0 7-6 12-13 12H80c-7 0-13-5-13-12z" fill="url(#hero-cake-side)" stroke="#9A4362" strokeWidth="3" />
+    <ellipse cx="100" cy="98" rx="33" ry="11" fill="url(#hero-cake-frosting)" stroke="#9A4362" strokeWidth="3" />
+    <path d="M67 101c6 2 8 8 13 8s7-7 13-7 7 7 13 7 7-7 13-7 8 6 14 7" fill="none" stroke="#FFF9F2" strokeWidth="6" strokeLinecap="round" />
+    <circle cx="84" cy="122" r="3" fill="#FFF0CF" />
+    <circle cx="116" cy="122" r="3" fill="#FFF0CF" />
+
+    <rect x="91" y="46" width="18" height="51" rx="5" fill="url(#hero-cake-candle)" stroke="#9A4362" strokeWidth="2.5" />
+    <path d="M92 59h16M92 71h16M92 83h16" stroke="#D87596" strokeWidth="3" opacity=".8" />
+    <path d="M100 48V40" stroke="#6E3A35" strokeWidth="2.5" strokeLinecap="round" />
+    <g className="hero-cake-flame">
+      <path d="M100 38c-12-10-4-22 2-29 1 8 12 12 8 23-2 5-6 7-10 6z" fill="#FFB648" stroke="#E28B36" strokeWidth="2" />
+      <path d="M102 34c-5-5-2-10 1-14 1 5 5 7 3 12-1 2-2 3-4 2z" fill="#FFF2AE" />
+    </g>
+    <path d="M85 94c4-5 8-5 12 0m7 0c4-5 8-5 12 0" fill="none" stroke="#D87596" strokeWidth="2.5" strokeLinecap="round" />
   </svg>
 );
 
@@ -1054,15 +1152,15 @@ export default function App() {
   const [guestMsg, setGuestMsg] = useState('');
   const [guestPhoto, setGuestPhoto] = useState('');
   const [justSubmitted, setJustSubmitted] = useState(false);
+  const [isSendingWish, setIsSendingWish] = useState(false);
 
   // Music Player States
   const [isPlayingMusic, setIsPlayingMusic] = useState(false);
   const [musicModalOpen, setMusicModalOpen] = useState(false);
-  const [musicMode, setMusicMode] = useState('custom'); // 'musicbox' | 'custom'
-  const [customAudioUrl, setCustomAudioUrl] = useState(bundledBirthdayTrack);
-  const [customTrackName, setCustomTrackName] = useState('Thế Giới Của Anh');
+  const [musicMode, setMusicMode] = useState(DEFAULT_TRACK ? 'custom' : 'musicbox');
+  const [customAudioUrl, setCustomAudioUrl] = useState(DEFAULT_TRACK?.src || '');
+  const [customTrackName, setCustomTrackName] = useState(DEFAULT_TRACK?.name || 'Happy Birthday (Hộp Nhạc)');
   const [volume, setVolume] = useState(0.75);
-  const [urlInput, setUrlInput] = useState('');
 
   // Studio / Customizer Modal
   const [studioOpen, setStudioOpen] = useState(false);
@@ -1073,11 +1171,14 @@ export default function App() {
   const musicBoxRef = useRef(null);
   const confettiTimeoutRef = useRef(null);
 
-  const playCustomAudio = (source = customAudioUrl) => {
+  const playCustomAudio = (
+    source = customAudioUrl,
+    startSeconds = source === DEFAULT_TRACK?.src ? DEFAULT_TRACK.startSeconds : 0
+  ) => {
     const audio = audioRef.current;
     if (!audio) return undefined;
-    if (source === bundledBirthdayTrack && audio.currentTime < BUNDLED_TRACK_START_SECONDS) {
-      audio.currentTime = BUNDLED_TRACK_START_SECONDS;
+    if (startSeconds > 0 && audio.currentTime < startSeconds) {
+      audio.currentTime = startSeconds;
     }
     return audio.play();
   };
@@ -1167,52 +1268,18 @@ export default function App() {
     }
   };
 
-  // Tải file nhạc MP3/WAV từ thiết bị của người dùng
-  const handleAudioFileUpload = (e) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
-    const objectUrl = URL.createObjectURL(file);
+  const handleSelectTrack = (track) => {
     musicBoxRef.current?.stop();
-    setCustomAudioUrl(objectUrl);
-    setCustomTrackName(file.name.replace(/\.[^/.]+$/, ''));
+    setCustomAudioUrl(track.src);
+    setCustomTrackName(track.name);
     setMusicMode('custom');
     if (audioRef.current) {
-      audioRef.current.src = objectUrl;
-      audioRef.current
-        .play()
-        .then(() => {
-          setIsPlayingMusic(true);
-          triggerToast('Đang phát bài hát bạn vừa chọn! 🎵');
-        })
+      audioRef.current.src = track.src;
+      playCustomAudio(track.src, track.startSeconds)
+        .then(() => setIsPlayingMusic(true))
         .catch(() => {
           setIsPlayingMusic(false);
-          triggerToast('Đã tải nhạc! Bấm nút phát để nghe.');
-        });
-    }
-  };
-
-  // Áp dụng link URL nhạc MP3 bên ngoài
-  const handleApplyAudioUrl = () => {
-    const trimmed = urlInput.trim();
-    if (!trimmed) {
-      triggerToast('Vui lòng dán đường dẫn file nhạc MP3!');
-      return;
-    }
-    musicBoxRef.current?.stop();
-    setCustomAudioUrl(trimmed);
-    setCustomTrackName('Nhạc tùy chỉnh');
-    setMusicMode('custom');
-    if (audioRef.current) {
-      audioRef.current.src = trimmed;
-      audioRef.current
-        .play()
-        .then(() => {
-          setIsPlayingMusic(true);
-          triggerToast('Đã áp dụng & phát nhạc thành công! 🎶');
-        })
-        .catch(() => {
-          setIsPlayingMusic(false);
-          triggerToast('Không thể tự phát link này, thử bấm nút phát nhé!');
+          triggerToast('Không thể phát bài hát này.');
         });
     }
   };
@@ -1238,7 +1305,7 @@ export default function App() {
       if (musicMode === 'custom' && customAudioUrl && audioRef.current) {
         musicBoxRef.current?.stop();
         playCustomAudio()?.catch(() => {
-          triggerToast('Không phát được link nhạc, chuyển sang hộp nhạc!');
+          triggerToast('Không phát được bài hát đã chọn, chuyển sang hộp nhạc!');
           setMusicMode('musicbox');
           musicBoxRef.current?.start();
         });
@@ -1282,35 +1349,44 @@ export default function App() {
   };
 
   // Gửi lời chúc mới vào Sổ Lưu Bút
-  const handleSendWish = (e) => {
+  const handleSendWish = async (e) => {
     e.preventDefault();
     if (!guestName.trim() || !guestMsg.trim()) {
       triggerToast('Bạn vui lòng nhập tên và lời chúc nhé!');
       return;
     }
 
-    const newEntry = {
-      id: `gb-${Date.now()}`,
-      name: guestName.trim(),
-      message: guestMsg.trim(),
-      photo: guestPhoto,
-      likes: 1,
-      liked: true,
-      createdAt: 'Vừa xong'
-    };
+    setIsSendingWish(true);
+    try {
+      await sendWishEmail({
+        name: guestName.trim(),
+        message: guestMsg.trim(),
+        photo: guestPhoto
+      });
 
-    const updatedList = [newEntry, ...guestbook];
-    setGuestbook(updatedList);
-
-    setGuestName('');
-    setGuestMsg('');
-    setGuestPhoto('');
-    setJustSubmitted(true);
-    triggerConfetti();
-    triggerToast('Đã gửi thiệp chúc mừng tới Mỹ Lệ! 💖');
-    setTimeout(() => {
-      setJustSubmitted(false);
-    }, 3500);
+      const newEntry = {
+        id: `gb-${Date.now()}`,
+        name: guestName.trim(),
+        message: guestMsg.trim(),
+        photo: guestPhoto,
+        likes: 1,
+        liked: true,
+        createdAt: 'Vừa xong'
+      };
+      setGuestbook((prev) => [newEntry, ...prev]);
+      setGuestName('');
+      setGuestMsg('');
+      setGuestPhoto('');
+      setJustSubmitted(true);
+      triggerConfetti();
+      triggerToast('Đã gửi lời chúc qua email! 💖');
+      setTimeout(() => setJustSubmitted(false), 3500);
+    } catch (error) {
+      console.error('Không thể gửi lời chúc qua email:', error);
+      triggerToast(error instanceof Error ? error.message : 'Chưa gửi được lời chúc. Vui lòng thử lại sau.');
+    } finally {
+      setIsSendingWish(false);
+    }
   };
 
   // Thả tim cho từng lời chúc
@@ -1445,9 +1521,22 @@ export default function App() {
           25% { transform: scale(1.015) rotate(-1deg); }
           70% { transform: scale(1.02) rotate(1deg); }
         }
+        @keyframes heroCakeFlame {
+          0%, 100% { transform: rotate(-3deg) scale(1); }
+          50% { transform: rotate(4deg) scale(0.9, 1.08); }
+        }
+        @keyframes heroCakeSparkle {
+          0%, 100% { opacity: 0.4; transform: scale(0.65) rotate(-15deg); }
+          50% { opacity: 1; transform: scale(1.15) rotate(15deg); }
+        }
 
         .animate-sway { animation: polaroidSway 4.8s ease-in-out infinite; }
         .animate-float { animation: floatSlow 3.6s ease-in-out infinite; }
+        .hero-cake-float { animation: floatSlow 3.6s ease-in-out infinite; }
+        .hero-cake-flame { transform-box: fill-box; transform-origin: center bottom; animation: heroCakeFlame 700ms ease-in-out infinite; }
+        .hero-cake-sparkle { transform-box: fill-box; transform-origin: center; animation: heroCakeSparkle 1.8s ease-in-out infinite; }
+        .hero-cake-sparkle-delay { animation-delay: 600ms; }
+        .hero-cake-sparkle-delay-long { animation-delay: 1.1s; }
         .animate-spin-disc { animation: spinSlow 6s linear infinite; }
         .animate-confetti-fall { animation: confettiFall linear forwards; }
         .animate-confetti-flower-spin { animation: confettiFlowerSpin 3.5s linear infinite; }
@@ -1457,7 +1546,7 @@ export default function App() {
         .animate-cake-wobble { animation: cakeWobble 500ms ease-in-out 2; }
         .animate-card-blow { animation: cardBlow 900ms ease-in-out both; }
         @media (prefers-reduced-motion: reduce) {
-          .animate-main-reveal, .animate-candle-flame, .animate-candle-smoke, .animate-cake-wobble, .animate-card-blow { animation: none; }
+          .animate-main-reveal, .animate-candle-flame, .animate-candle-smoke, .animate-cake-wobble, .animate-card-blow, .hero-cake-float, .hero-cake-flame, .hero-cake-sparkle { animation: none; }
         }
       `}</style>
 
@@ -1550,6 +1639,10 @@ export default function App() {
                 {/* <span className="inline-block rounded-full bg-[#F7DCE4] px-3 py-0.5 text-[11px] font-bold tracking-widest text-[#9A4362] uppercase mb-2">
                   Birthday Scrapbook
                 </span> */}
+
+                <div className="hero-cake-float pointer-events-none absolute right-4 top-5 z-10 h-[min(38vw,160px)] w-[min(38vw,160px)] sm:right-8 sm:top-6 sm:h-44 sm:w-44">
+                  <HeroBirthdayCake />
+                </div>
 
                 <h1 lang="en" className="font-display text-4xl sm:text-5xl font-extrabold tracking-tight text-[#9A4362] leading-none">
                   HAPPY
@@ -1822,7 +1915,9 @@ export default function App() {
                 { key: 'sec4_mem1', align: 'mr-auto ml-1', rot: '-rotate-2' },
                 { key: 'sec4_mem2', align: 'ml-auto mr-1', rot: 'rotate-2' },
                 { key: 'sec4_mem3', align: 'mr-auto ml-1', rot: '-rotate-1' },
-                { key: 'sec4_mem4', align: 'ml-auto mr-1', rot: 'rotate-2' }
+                { key: 'sec4_mem4', align: 'ml-auto mr-1', rot: 'rotate-2' },
+                // { key: 'sec5_mem5', align: 'ml-auto mr-1', rot: '-rotate-1' },
+
               ].map((slot, idx) => (
                 <RevealBlock
                   key={slot.key}
@@ -2060,7 +2155,7 @@ export default function App() {
             <div className="relative mx-auto max-w-md pt-6">
               <div className="mx-auto h-14 w-11/12 rounded-t-3xl bg-gradient-to-r from-[#9A4362] via-[#C87691] to-[#D4839E] shadow-lg" />
               <div className="relative z-10 -mt-9 mx-auto w-10/12 rotate-1 rounded-xl border border-white bg-gradient-to-b from-white to-[#FFF7FA] p-5 text-center shadow-[0_18px_40px_rgba(122,45,73,0.22)] sm:p-6">
-                <span className="mx-auto mb-3 inline-flex items-center gap-1.5 rounded-full bg-[#F7DCE4] px-3 py-1 text-[10px] font-extrabold tracking-[0.2em] text-[#9A4362]">
+                <span className="mx-auto mb-3 inline-flex items-center gap-1.5 rounded-full bg-[#F7DCE4] px-3 py-1 text-[10px] font-light tracking-[0.2em] text-[#9A4362]">
                   <MailOpen className="h-3.5 w-3.5" />
                   THƯ MỜI ĐẶC BIỆT
                 </span>
@@ -2081,8 +2176,8 @@ export default function App() {
                   </span>
                 </div>
                 <div className="mt-5 border-t border-dashed border-[#DDA6B8] pt-4">
-                  <p className="font-handwriting text-lg font-bold text-[#7E324D]">
-                    Gửi lời mời trực tiếp đến Mỹ Lệ nhé!
+                  <p className="font-handwriting text-lg font-light text-[#7E324D]">
+                    Gửi lời chúc trực tiếp đến Mỹ Lệ nhé!
                   </p>
                   <a
                     href="https://m.me/mlee0112"
@@ -2091,7 +2186,7 @@ export default function App() {
                     className="mt-3 inline-flex w-full items-center justify-center gap-2 rounded-full bg-gradient-to-r from-[#9A4362] to-[#C45E82] px-5 py-3 text-sm font-bold text-white shadow-lg shadow-[#9A4362]/25 transition hover:-translate-y-0.5 hover:shadow-xl active:scale-[0.98]"
                   >
                     <MessageCircle className="h-5 w-5" />
-                    Gửi lời mời qua Messenger
+                    Gửi lời chúc qua Messenger
                     <Send className="h-4 w-4" />
                   </a>
                   <a
@@ -2126,6 +2221,8 @@ export default function App() {
               </p>
             </div>
           </RevealBlock>
+
+          
         </section>
 
         <RippedDivider topColor="#F7DCE4" bottomColor="#FFF7FA" flip />
@@ -2162,6 +2259,8 @@ export default function App() {
                   <input
                     type="text"
                     value={guestName}
+                    maxLength={80}
+                    disabled={isSendingWish}
                     onChange={(e) => setGuestName(e.target.value)}
                     placeholder="Ví dụ: Ngọc Anh, Hội bạn cấp 3..."
                     className="w-full rounded-xl border border-[#9A4362]/25 bg-white px-3.5 py-2.5 text-sm text-[#4A2030] outline-none transition focus:border-[#9A4362] focus:ring-2 focus:ring-[#9A4362]/20"
@@ -2175,6 +2274,8 @@ export default function App() {
                   <textarea
                     rows={3}
                     value={guestMsg}
+                    maxLength={4000}
+                    disabled={isSendingWish}
                     onChange={(e) => setGuestMsg(e.target.value)}
                     placeholder="Chúc Mỹ Lệ tuổi mới luôn xinh đẹp, rạng rỡ, hạnh phúc và đạt được mọi ước mơ..."
                     className="w-full rounded-xl border border-[#9A4362]/25 bg-white px-3.5 py-2.5 text-sm text-[#4A2030] outline-none transition focus:border-[#9A4362] focus:ring-2 focus:ring-[#9A4362]/20"
@@ -2191,6 +2292,7 @@ export default function App() {
                     <input
                       type="file"
                       accept="image/*"
+                      disabled={isSendingWish}
                       onChange={handleGuestPhotoChange}
                       className="hidden"
                     />
@@ -2223,15 +2325,16 @@ export default function App() {
 
                 <button
                   type="submit"
-                  className="mt-2 flex w-full items-center justify-center gap-2 rounded-full bg-[#9A4362] px-6 py-3 text-sm font-bold text-white shadow-lg shadow-[#9A4362]/30 transition hover:bg-[#823450] active:scale-[0.98]"
+                  disabled={isSendingWish}
+                  className="mt-2 flex w-full items-center justify-center gap-2 rounded-full bg-[#9A4362] px-6 py-3 text-sm font-bold text-white shadow-lg shadow-[#9A4362]/30 transition hover:bg-[#823450] active:scale-[0.98] disabled:cursor-wait disabled:opacity-70"
                 >
                   <Send className="h-4 w-4" />
-                  <span>Gửi thiệp chúc mừng tới {texts.name}</span>
+                  <span>{isSendingWish ? 'Đang gửi lời chúc...' : `Gửi thiệp chúc mừng tới ${texts.name}`}</span>
                 </button>
 
                 {justSubmitted && (
                   <p className="text-center text-xs font-bold text-[#9A4362]">
-                    ✨ Cảm ơn bạn! Thiệp chúc mừng đã được dán lên bảng bên dưới!
+                    ✨ Cảm ơn bạn! Lời chúc đã được gửi qua email.
                   </p>
                 )}
               </div>
@@ -2411,11 +2514,11 @@ export default function App() {
       </div>
 
       {/* ====================================================================
-          MODAL CHỈNH NHẠC NỀN (FILE MP3 / LINK URL / ÂM LƯỢNG)
+          MODAL CHỈNH NHẠC NỀN
       ==================================================================== */}
       {musicModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/55 p-4 backdrop-blur-xs">
-          <div className="w-full max-w-md rounded-3xl bg-white p-6 shadow-2xl border border-[#F7DCE4]">
+          <div className="max-h-[85dvh] w-full max-w-md overflow-y-auto rounded-3xl bg-white p-6 shadow-2xl border border-[#F7DCE4]">
             <div className="flex items-center justify-between border-b border-gray-100 pb-3">
               <div className="flex items-center gap-2 text-[#9A4362]">
                 <Music className="h-5 w-5" />
@@ -2450,39 +2553,36 @@ export default function App() {
                 />
               </div>
 
-              {/* Lựa chọn 1: Bài hát nằm sẵn trong project */}
-              <div
-                onClick={() => {
-                  musicBoxRef.current?.stop();
-                  setCustomAudioUrl(bundledBirthdayTrack);
-                  setCustomTrackName('Thế Giới Của Anh');
-                  setMusicMode('custom');
-                  if (audioRef.current) {
-                    audioRef.current.src = bundledBirthdayTrack;
-                    audioRef.current.currentTime = BUNDLED_TRACK_START_SECONDS;
-                    playCustomAudio(bundledBirthdayTrack)
-                      ?.then(() => setIsPlayingMusic(true))
-                      .catch(() => {
-                        setIsPlayingMusic(false);
-                        triggerToast('Không thể phát file nhạc trong assets/sound.');
-                      });
-                  }
-                }}
-                className={`cursor-pointer rounded-2xl border-2 p-3.5 transition ${
-                  musicMode === 'custom' && customAudioUrl === bundledBirthdayTrack
-                    ? 'border-[#9A4362] bg-[#FFF5F8]'
-                    : 'border-gray-200 hover:border-[#9A4362]/40'
-                }`}
-              >
-                <div className="flex items-center justify-between">
-                  <span className="font-bold text-[#9A4362]">🎵 Thế Giới Của Anh</span>
-                  {musicMode === 'custom' && customAudioUrl === bundledBirthdayTrack && (
-                    <Check className="h-4 w-4 text-[#9A4362]" />
-                  )}
-                </div>
-                <p className="mt-1 text-xs text-gray-500">
-                  Phát từ giây 0:45.
-                </p>
+              <div className="space-y-2">
+                <p className="font-bold text-[#4A2030]">🎵 Bài hát trong thư viện</p>
+                {SOUND_TRACKS.length ? SOUND_TRACKS.map((track) => (
+                  <button
+                    key={track.src}
+                    type="button"
+                    onClick={() => handleSelectTrack(track)}
+                    className={`w-full cursor-pointer rounded-2xl border-2 p-3.5 text-left transition ${
+                      musicMode === 'custom' && customAudioUrl === track.src
+                        ? 'border-[#9A4362] bg-[#FFF5F8]'
+                        : 'border-gray-200 hover:border-[#9A4362]/40'
+                    }`}
+                  >
+                    <span className="flex items-center justify-between gap-3">
+                      <span className="break-words font-bold text-[#9A4362]">🎵 {track.name}</span>
+                      {musicMode === 'custom' && customAudioUrl === track.src && (
+                        <Check className="h-4 w-4 shrink-0 text-[#9A4362]" />
+                      )}
+                    </span>
+                    {track.startSeconds > 0 && (
+                      <span className="mt-1 block text-xs text-gray-500">
+                        Phát từ giây {Math.floor(track.startSeconds / 60)}:{String(track.startSeconds % 60).padStart(2, '0')}.
+                      </span>
+                    )}
+                  </button>
+                )) : (
+                  <p className="rounded-2xl border border-dashed border-gray-300 p-3.5 text-xs text-gray-500">
+                    Chưa có bài hát. Thêm file âm thanh vào src/assets/sound để hiển thị tại đây.
+                  </p>
+                )}
               </div>
 
               {/* Lựa chọn 2: Hộp nhạc tích hợp */}
@@ -2509,40 +2609,6 @@ export default function App() {
                 </p>
               </div>
 
-              {/* Lựa chọn 2: Tải file MP3 từ máy */}
-              <div className="rounded-2xl border border-gray-200 p-3.5">
-                <p className="font-bold text-[#4A2030] mb-2">📁 Tải bài hát từ điện thoại / máy tính</p>
-                <label className="flex cursor-pointer items-center justify-center gap-2 rounded-xl bg-[#F7DCE4] px-4 py-2.5 text-xs font-bold text-[#9A4362] transition hover:bg-[#9A4362] hover:text-white">
-                  <Upload className="h-4 w-4" />
-                  <span>Chọn file nhạc (.mp3, .wav, .m4a)</span>
-                  <input
-                    type="file"
-                    accept="audio/*"
-                    onChange={handleAudioFileUpload}
-                    className="hidden"
-                  />
-                </label>
-              </div>
-
-              {/* Lựa chọn 3: Dán URL MP3 */}
-              <div className="rounded-2xl border border-gray-200 p-3.5">
-                <p className="font-bold text-[#4A2030] mb-2">🔗 Hoặc dán link file nhạc MP3</p>
-                <div className="flex gap-2">
-                  <input
-                    type="url"
-                    value={urlInput}
-                    onChange={(e) => setUrlInput(e.target.value)}
-                    placeholder="https://example.com/happy-birthday.mp3"
-                    className="flex-1 rounded-xl border border-gray-200 px-3 py-2 text-xs outline-none focus:border-[#9A4362]"
-                  />
-                  <button
-                    onClick={handleApplyAudioUrl}
-                    className="rounded-xl bg-[#9A4362] px-3.5 py-2 text-xs font-bold text-white hover:bg-[#7E324D]"
-                  >
-                    Áp dụng
-                  </button>
-                </div>
-              </div>
             </div>
           </div>
         </div>

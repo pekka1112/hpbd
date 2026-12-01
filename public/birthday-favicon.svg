@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <defs>
+    <linearGradient id="cake" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#f4b4c6"/>
+      <stop offset="1" stop-color="#d87596"/>
+    </linearGradient>
+    <linearGradient id="flame" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#fff3b0"/>
+      <stop offset="1" stop-color="#ff9f43"/>
+    </linearGradient>
+  </defs>
+  <circle cx="32" cy="32" r="30" fill="#fff5f8"/>
+  <ellipse cx="32" cy="53" rx="23" ry="4" fill="#e8b8c8"/>
+  <path d="M12 37h40v12a4 4 0 0 1-4 4H16a4 4 0 0 1-4-4z" fill="url(#cake)" stroke="#9a4362" stroke-width="2"/>
+  <path d="M12 39c4 0 4 4 8 4s4-4 8-4 4 4 8 4 4-4 8-4 4 4 8 4" fill="none" stroke="#fff9f2" stroke-width="3"/>
+  <path d="M20 28h24v10H20z" fill="url(#cake)" stroke="#9a4362" stroke-width="2"/>
+  <ellipse cx="32" cy="28" rx="12" ry="4" fill="#fff9f2" stroke="#9a4362" stroke-width="2"/>
+  <path d="M30 14h4v13h-4z" fill="#fff2df" stroke="#9a4362" stroke-width="1.5"/>
+  <path d="M32 13c-5-4-2-8 1-11 0 4 5 5 3 9-1 2-2 2-4 2z" fill="url(#flame)" stroke="#e28b36" stroke-width="1"/>
+</svg>
